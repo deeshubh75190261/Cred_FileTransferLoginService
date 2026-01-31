@@ -1,0 +1,132 @@
+package com.credentek.fantailpm.Service;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.credentek.fantailpm.dao.PendingFilesDao;
+
+import net.sf.json.JSONArray;
+import net.sf.json.JSONObject;
+
+@Service
+public class PendingFilesService {
+
+	protected Logger log = LoggerFactory.getLogger(PendingFilesService.class); 
+
+	@Autowired
+	PendingFilesDao pendingFilesDao;
+
+	public JSONObject getPendingFilesOnAgent(String noOfDays, String noOfRecords) {
+
+		log.info("Inside getPendingFilesOnAgent : ");
+		JSONObject pendingFilesDatails = new JSONObject();
+		try {
+
+			pendingFilesDatails = pendingFilesDao.getPendingFilesOnAgent(noOfDays,noOfRecords);
+
+		} catch (Exception e) {
+			log.error("Error in getPendingFilesOnAgent : ", e);
+		}
+
+		return pendingFilesDatails;
+	}
+	
+	
+	public JSONObject getPendingFilesCountOfAgentOnStatus(String days) {
+
+		log.info("Inside getPendingFilesOnAgent : ");
+		JSONObject pendingFilesDatails = new JSONObject();
+		try {
+
+			pendingFilesDatails = pendingFilesDao.getPendingFilesOnAgentOnStatus(days);
+
+		} catch (Exception e) {
+			log.error("Error in getPendingFilesOnAgent : ", e);
+		}
+
+		return pendingFilesDatails;
+	}
+	
+	public JSONObject byDate(String noOfDays) 
+	{
+
+		log.info(" Inside byDate method : " + noOfDays);
+
+		JSONArray mainObj = new JSONArray();
+		JSONArray pendingObj = new JSONArray();
+		JSONArray errorObj = new JSONArray();
+		JSONArray inprogressObj = new JSONArray();
+		JSONArray totalobj = new JSONArray();
+		
+		JSONObject pieChartData = new JSONObject();
+		JSONObject main1 = new JSONObject();
+
+		List<Object[]> resultList = new ArrayList<Object[]>();
+
+		long activeAgentTotal = 0;
+		long networkDownTotal = 0;
+		long machineDownTotal = 0;
+		long agentDownTotal = 0;
+		long iactiveAgentTotal = 0;
+
+		pendingObj.add("PENDING");
+		errorObj.add("ERROR");
+		inprogressObj.add("INPROGRESS");
+		//totalobj.add("Machine Down");
+		
+
+		try {
+
+			String format = "d MMM yyyy";
+			SimpleDateFormat simple = new SimpleDateFormat(format);
+
+			resultList = pendingFilesDao.pendingFilesByDate(noOfDays);
+
+			for (Object[] obj : resultList) {
+
+				Date d = obj[0] != null ? (Date) obj[0] : null;
+				String formattedDate = d != null ? simple.format(d) : "";
+				errorObj.add(formattedDate);
+				pendingObj.add(obj[1] != null ? String.valueOf(obj[1]) : "");
+				inprogressObj.add(obj[2] != null ? String.valueOf(obj[2]) : "");
+				totalobj.add(obj[3] != null ? String.valueOf(obj[3]) : "");
+				
+				activeAgentTotal += obj[1] != null ? Integer.valueOf(String.valueOf(obj[1])) : 0;
+				networkDownTotal += obj[2] != null ? Integer.valueOf(String.valueOf(obj[2])) : 0;
+				machineDownTotal += obj[3] != null ? Integer.valueOf(String.valueOf(obj[3])) : 0;
+				agentDownTotal += obj[4] != null ? Integer.valueOf(String.valueOf(obj[4])) : 0;
+				iactiveAgentTotal += obj[5] != null ? Integer.valueOf(String.valueOf(obj[5])) : 0;
+			}
+
+			pieChartData.put("activeAgentTotal", activeAgentTotal);
+			pieChartData.put("networkDownTotal", networkDownTotal);
+			pieChartData.put("machineDownTotal", machineDownTotal);
+			pieChartData.put("agentDownTotal", agentDownTotal);
+			pieChartData.put("inactiveAgentTotal", iactiveAgentTotal);
+			pieChartData.put("totalAgentTotal",
+					activeAgentTotal + networkDownTotal + machineDownTotal + agentDownTotal + iactiveAgentTotal);
+
+			mainObj.add(errorObj);
+			mainObj.add(pendingObj);
+			mainObj.add(inprogressObj);
+			mainObj.add(totalobj);
+			
+			main1.put("ToatalData", mainObj);
+			main1.put("pieChartData", pieChartData);
+
+		} catch (Exception e) {
+			log.info("Exception : " + e);
+		}
+		log.info(" Exit from ByDate method ");
+		return main1;
+
+	}
+
+}

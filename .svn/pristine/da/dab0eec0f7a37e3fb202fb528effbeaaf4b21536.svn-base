@@ -1,0 +1,82 @@
+<configuration>
+	<springProfile name="DEV">
+		<property name="LOGS"	value="/home/credentek/Desktop/work/log" />
+	</springProfile>
+	
+	<springProfile name="QC">
+		<property name="LOGS"	value="/var/lib" />
+	</springProfile>
+	
+	<springProfile name="UAT">
+		<property name="LOGS" 	value="/app/FOSLIAB/log" />
+	</springProfile>
+	
+	<springProfile name="PROD">
+		<property name="LOGS" 	value="/app/FOSLIAB/log" />
+	</springProfile>
+	
+	<!-- PatternLayout -->
+	
+	<appender name="Console"
+		class="ch.qos.logback.core.ConsoleAppender">
+		<layout class="ch.qos.logback.classic.PatternLayout">
+			<Pattern> %d{yyyy-MM-dd HH:mm:ss.SSS} [%-5level] [%t] %logger - [%line] %msg%n </Pattern>
+					  
+		</layout>
+	</appender>
+	
+	<!-- JsonLayout Default JSON  -->
+	<appender name="jsondafault" class="ch.qos.logback.core.ConsoleAppender">
+	    <layout class="ch.qos.logback.contrib.json.classic.JsonLayout">
+	        <jsonFormatter
+	            class="ch.qos.logback.contrib.jackson.JacksonJsonFormatter">
+	            <prettyPrint>true</prettyPrint>
+	        </jsonFormatter>
+	        <timestampFormat>yyyy-MM-dd' 'HH:mm:ss.SSS</timestampFormat>
+	    </layout>
+	</appender>
+	
+	<!-- JsonLayout Custom JSON  -->
+	 <appender name="jsoncustom" class="ch.qos.logback.core.ConsoleAppender">
+           <layout class="com.credentek.fantailpm.common.CustomJsonLayout">
+               <jsonFormatter class="ch.qos.logback.contrib.jackson.JacksonJsonFormatter">
+                   <prettyPrint>true</prettyPrint>
+               </jsonFormatter>
+               <timestampFormat>yyyy-MM-dd' 'HH:mm:ss.SSS</timestampFormat>
+           </layout>
+       </appender>
+	
+	<appender name="RollingFile"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOGS}/FileTransferLoginService.log</file>
+		<encoder
+			class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern> %d{yyyy-MM-dd HH:mm:ss.SSS} [%-5level] [%t] %logger - [%line] %msg%n </Pattern>
+		</encoder>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<!-- rollover daily and when the file reaches max size -->
+			<fileNamePattern>${LOGS}/archived/FileTransferLoginService-%d{yyyy-MM-dd_HH}.%i.log
+			</fileNamePattern>
+			<timeBasedFileNamingAndTriggeringPolicy
+				class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
+				<maxFileSize>10MB</maxFileSize>
+			</timeBasedFileNamingAndTriggeringPolicy>
+		</rollingPolicy>
+	</appender>
+	
+	<springProfile name="DEV">
+		<root level="info">
+			<appender-ref ref="Console" />
+			<appender-ref ref="RollingFile" />
+		</root>
+	</springProfile>
+	
+	<springProfile name="UAT,QC,PROD,FOLLBACK,DR">
+		<root level="info">
+			<appender-ref ref="Console" />
+			<appender-ref ref="RollingFile" />
+		</root>
+	</springProfile>
+	
+</configuration>

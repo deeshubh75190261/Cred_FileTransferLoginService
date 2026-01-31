@@ -1,0 +1,21 @@
+save.success=Data Saved Successfully
+fail.save=Failed to Save Data
+data.found=Data Fetched Successfully
+data.notFound=Data Not Found
+server.error.msg=Error Occurred
+success.increment.account=Successfully Increment Account Number
+fail.increment.account=Failed to Increment Account Number
+update.fail=Failed to Update Data
+update.success=Data Updated Successfully
+delete.success=Data Deleted Successfully
+reject.success=Record Rejected Successfully
+reject.fail=Author Rejected Fail
+data.found1=Record Authorized Successfully
+wrong.otp=Authentication Failed,You have entered an incorrect otp
+data.alreadyAuthorized=User is already authorized
+data.authorizedUserNotRejected=Authorized user can not reject the record.
+
+
+
+
+

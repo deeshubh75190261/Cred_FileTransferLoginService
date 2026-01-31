@@ -1,0 +1,30 @@
+package com.credentek.fantailpm;
+
+import org.apache.logging.log4j.LogManager;
+
+import org.apache.logging.log4j.Logger;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.web.bind.annotation.CrossOrigin;
+@EnableAsync
+@SpringBootApplication
+@EnableAutoConfiguration
+//@CrossOrigin("*")
+//@ComponentScan("com.credentek.fantailpm.*")
+@PropertySource("classpath:commonmessages.properties")
+public class FileTransferApplication {
+
+	private static final Logger logger = LogManager.getLogger("FileTransferApplication");
+
+	
+	public static void main(String[] args) {
+		SpringApplication.run(FileTransferApplication.class, args);
+		logger.info("*********************************");
+		logger.info("Fantail Service Started Successfully");
+		logger.info("*********************************");
+	}
+
+}

@@ -1,0 +1,261 @@
+package com.credentek.fantailpm.dao;
+
+import java.sql.Timestamp;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
+import javax.transaction.Transactional;
+import org.hibernate.Session;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Repository;
+
+import net.sf.json.JSONArray;
+import net.sf.json.JSONObject;
+
+@Repository
+@Transactional
+public class PendingFilesDaoImpl implements PendingFilesDao {
+
+	protected Logger log = LoggerFactory.getLogger(PendingFilesDaoImpl.class);
+
+	@PersistenceContext
+	EntityManager entityManager;
+
+	@Override
+	public JSONObject getPendingFilesOnAgent(String noOfDays, String noOfRecords) {
+
+		log.info("Inside getPendingFilesOnAgent : " );
+		JSONObject pendingFilesDatails = new JSONObject();
+		
+		List<Object[]> list = new ArrayList<>();
+		
+//		pendingData.put("PENDING", "PENDING");
+//		inprogressData.put("INPROGRESS","INPROGRESS");
+//		errorData.put("ERROR","ERROR");
+//		successData.put("SUCCESS","SUCCESS");
+		
+		
+
+		try {
+			Session session = null;
+			session = entityManager.unwrap(Session.class);
+			Query query = null;
+			String sql = null;
+			
+			int thisMuchRecords = Integer.valueOf(noOfRecords);
+			Long days = Long.valueOf(noOfDays);
+
+			LocalDate newEndDate = LocalDate.now();
+			LocalDate newStartDate = null;
+
+			if ("1".equals(noOfDays)) {
+				newEndDate = LocalDate.now().minusDays(1);
+				newStartDate = newEndDate.minusDays(days - 1);
+			} else if ("90".equals(noOfDays)) {
+				newStartDate = newEndDate.minusMonths(2);
+			} else if ("180".equals(noOfDays)) {
+				newStartDate = newEndDate.minusMonths(5);
+			} else if ("360".equals(noOfDays)) {
+				newStartDate = newEndDate.minusMonths(11);
+			}
+			
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yy");
+			String formattedStartDateString = formatter.format(newStartDate);
+			String formattedEndDateString = formatter.format(newEndDate);
+			Date formattedStartDate = Date.from(LocalDate.parse(formattedStartDateString, formatter).atStartOfDay(ZoneId.systemDefault()).toInstant());
+			Date formattedEndDate = Date.from(LocalDate.parse(formattedEndDateString, formatter).atStartOfDay(ZoneId.systemDefault()).toInstant());
+
+//			if (days.equals(1L)) {
+//				sql = "SELECT agentName, date, fileName, fileSize, authStatus, status, directoryPath FROM Ftp_Pending_File_Dtl WHERE DATE_COL >= TRUNC(SYSDATE) ";
+//				query = session.createQuery(sql);
+//				//query.setParameter("sysdate", new Timestamp(new Date().getTime()));
+//				log.info("SQL Query: " + sql);
+//			} else {
+				sql = "SELECT agentName, date, fileName, fileSize, authStatus, status, directoryPath FROM Ftp_Pending_File_Dtl WHERE DATE_COL between :startDate and :endDate order by DATE_COL";
+				query = session.createQuery(sql);
+				query.setParameter("startDate", formattedStartDate);
+				query.setParameter("endDate", formattedEndDate);
+				query.setMaxResults(thisMuchRecords);
+				log.info("SQL Query: " + sql);
+			//}
+			list = query.getResultList();
+			log.info("List size for pendingFiles : " + list.size());
+			
+			if (!list.isEmpty()) {
+				
+				JSONObject pendingData = new JSONObject();
+				JSONObject inprogressData = new JSONObject();
+				JSONObject errorData = new JSONObject();
+				JSONObject successData = new JSONObject();
+				JSONObject allTypeList = new JSONObject();
+
+				JSONArray pendingData1 = new JSONArray();
+				JSONArray inprogressData1 = new JSONArray();
+				JSONArray errorData1 = new JSONArray();
+				JSONArray successData1 = new JSONArray();
+
+				for (Object[] obj : list) {
+					if ("PENDING".equalsIgnoreCase(obj[5].toString())) {
+												
+						pendingData.put("agentName",obj[0]);
+						pendingData.put("date",obj[1]);
+						pendingData.put("fileName",obj[2]);
+						pendingData.put("fileSize",obj[3]);
+						pendingData.put("authStatus",obj[4]);
+						pendingData.put("status",obj[5]);
+						pendingData.put("directoryPath",obj[6]);	
+						
+						pendingData1.add(pendingData);
+						
+					} else if ("INPROGRESS".equalsIgnoreCase(obj[5].toString())) {
+
+						inprogressData.put("agentName",obj[0]);
+						inprogressData.put("date",obj[1]);
+						inprogressData.put("fileName",obj[2]);
+						inprogressData.put("fileSize",obj[3]);
+						inprogressData.put("authStatus",obj[4]);
+						inprogressData.put("status",obj[5]);
+						inprogressData.put("directoryPath",obj[6]);	
+						
+						inprogressData1.add(inprogressData);
+						
+					} else if ("ERROR".equalsIgnoreCase(obj[5].toString())) {
+						
+						errorData.put("agentName",obj[0]);
+						errorData.put("date",obj[1]);
+						errorData.put("fileName",obj[2]);
+						errorData.put("fileSize",obj[3]);
+						errorData.put("authStatus",obj[4]);
+						errorData.put("status",obj[5]);
+						errorData.put("directoryPath",obj[6]);	
+						
+						errorData1.add(errorData);
+						
+					} else if ("SUCCESS".equalsIgnoreCase(obj[5].toString())) {
+						
+						successData.put("agentName",obj[0]);
+						successData.put("date",obj[1]);
+						successData.put("fileName",obj[2]);
+						successData.put("fileSize",obj[3]);
+						successData.put("authStatus",obj[4]);
+						successData.put("status",obj[5]);
+						successData.put("directoryPath",obj[6]);	
+						
+						successData1.add(successData);
+					}
+
+					allTypeList.put("PENDING", pendingData1);
+					allTypeList.put("INPROGRESS", inprogressData1);
+					allTypeList.put("ERROR", errorData1);
+					allTypeList.put("SUCCESS", successData1);
+				}
+
+				pendingFilesDatails.put("list", allTypeList);
+			}
+		} catch (Exception e) {
+
+			log.error("Error in getPendingFilesOnAgent : s", e);
+		}
+
+		return pendingFilesDatails;
+	}
+
+	@Override
+	public JSONObject getPendingFilesOnAgentOnStatus(String noOfDays) {
+		
+		log.info("Insidse getPendingFilesOnAgentOnStatus : "+noOfDays);
+		
+		JSONObject statusData = new JSONObject();
+		try {
+			Session session = null;
+			session = entityManager.unwrap(Session.class);
+			Query query = null;
+			String sql = null;
+			List<Object[]> list = new ArrayList<>();
+			
+			
+			Long days = Long.valueOf(noOfDays);
+			
+			LocalDate newEndDate = LocalDate.now();// .minusDays(1);
+			LocalDate newStartDate = newEndDate.minusDays(days - 1);
+
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yy");
+
+			String formattedStartDateString = formatter.format(newStartDate);
+			String formattedEndDateString = formatter.format(newEndDate);
+
+			Date formattedStartDate = Date.from(LocalDate.parse(formattedStartDateString, formatter).atStartOfDay(ZoneId.systemDefault()).toInstant());
+			Date formattedEndDate = Date.from(LocalDate.parse(formattedEndDateString, formatter).atStartOfDay(ZoneId.systemDefault()).toInstant());
+			
+			sql = "SELECT  status, count(status) FROM Ftp_Pending_File_Dtl  WHERE date BETWEEN :startDate AND :endDate GROUP BY status";
+			query = session.createQuery(sql);
+			query.setParameter("startDate", formattedStartDate);
+			query.setParameter("endDate", formattedEndDate);
+			list = query.getResultList();
+			log.info("List size : " + list.size());
+			
+			statusData.put("statusList", list);
+			
+		} catch (Exception e) {
+			log.error("",e);
+		}
+		
+		return statusData;
+	}
+	
+	
+	public List<Object[]> pendingFilesByDate(String noOfDays) 
+	{
+		log.info(" Inside EventViewerByDate method : ");
+
+		List<Object[]> resultList = new ArrayList<Object[]>();
+		Session session = null;
+		Query query = null;
+
+		Long days = Long.valueOf(noOfDays);
+
+		try 
+		{
+			session = entityManager.unwrap(Session.class);
+
+			LocalDate newEndDate = LocalDate.now();// .minusDays(1);
+			LocalDate newStartDate = newEndDate.minusDays(days - 1);
+
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yy");
+
+			String formattedStartDateString = formatter.format(newStartDate);
+			String formattedEndDateString = formatter.format(newEndDate);
+
+			Date formattedStartDate = Date.from(LocalDate.parse(formattedStartDateString, formatter).atStartOfDay(ZoneId.systemDefault()).toInstant());
+			Date formattedEndDate = Date.from(LocalDate.parse(formattedEndDateString, formatter).atStartOfDay(ZoneId.systemDefault()).toInstant());
+
+			query = session.createQuery("SELECT agentName, date, fileName, fileSize, authStatus, status, directoryPath FROM Ftp_Pending_File_Dtl WHERE DATE_COL between :startDate and :endDate GROUP BY status "); // ,
+																																																																			// EVENT_VIEWER.class);
+			query.setParameter("startDate", formattedStartDate);
+			query.setParameter("endDate", formattedEndDate);
+			
+			resultList = query.getResultList();
+			
+		} catch (Exception e) 
+		{
+			log.info("Exception : " + e);
+		}
+		log.info(" Exit from EventViewerByDate method List size : [" + resultList.size() + "]");
+		return resultList;
+
+	}
+
+}

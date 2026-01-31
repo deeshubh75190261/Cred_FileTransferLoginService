@@ -1,0 +1,15 @@
+package com.credentek.fantailpm.dao;
+
+import java.util.List;
+
+import net.sf.json.JSONObject;
+
+public interface PendingFilesDao { 
+	
+	public JSONObject getPendingFilesOnAgent(String noOfDays, String noOfRecords);
+
+	public JSONObject getPendingFilesOnAgentOnStatus(String days);
+	
+	public List<Object[]> pendingFilesByDate(String noOfDays);
+
+}

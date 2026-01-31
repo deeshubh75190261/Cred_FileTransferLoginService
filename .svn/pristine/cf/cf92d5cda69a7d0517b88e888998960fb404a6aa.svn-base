@@ -1,0 +1,137 @@
+package com.credentek.fantailpm.Entity;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+@Entity
+@Table(name = "FTP_PRISM_DASHBOARD_DTL")
+public class FTP_PRISM_DASHBOARD_DTL {
+
+	
+	@Id
+	@Column(name = "ID")
+	private Integer ID;
+	
+	@Column(name = "INSTRUCTION_ID")
+	private Integer INSTRUCTION_ID;
+
+	@Column(name = "SOURCE_MACHINE_NAME")
+	private String SOURCE_MACHINE_NAME;
+
+	@Column(name = "SOURCE_MACHINE_IP")
+	private String SOURCE_MACHINE_IP;
+	
+	@Column(name = "DESTINATION_MACHINE_NAME")
+	private String DESTINATION_MACHINE_NAME;
+	
+	@Column(name = "DESTINATION_MACHINE_IP")
+	private String DESTINATION_MACHINE_IP;
+	
+	@Column(name = "SCHEDULE_TYPE")
+	private String SCHEDULE_TYPE;
+	
+	@Column(name = "BANDWIDTH")
+	private Integer BANDWIDTH;
+
+	@Column(name = "RELIABILITY")
+	private Integer RELIABILITY;
+	
+	@Column(name = "LATENCY")
+	private Integer LATENCY;
+	
+	@Column(name = "HOP")
+	private Integer HOP;
+
+
+
+	public Integer getID() {
+		return ID;
+	}
+
+	public void setID(Integer iD) {
+		ID = iD;
+	}
+
+	public Integer getINSTRUCTION_ID() {
+		return INSTRUCTION_ID;
+	}
+
+	public void setINSTRUCTION_ID(Integer iNSTRUCTION_ID) {
+		INSTRUCTION_ID = iNSTRUCTION_ID;
+	}
+
+	public String getSOURCE_MACHINE_NAME() {
+		return SOURCE_MACHINE_NAME;
+	}
+
+	public void setSOURCE_MACHINE_NAME(String sOURCE_MACHINE_NAME) {
+		SOURCE_MACHINE_NAME = sOURCE_MACHINE_NAME;
+	}
+
+	public String getSOURCE_MACHINE_IP() {
+		return SOURCE_MACHINE_IP;
+	}
+
+	public void setSOURCE_MACHINE_IP(String sOURCE_MACHINE_IP) {
+		SOURCE_MACHINE_IP = sOURCE_MACHINE_IP;
+	}
+
+	public String getDESTINATION_MACHINE_NAME() {
+		return DESTINATION_MACHINE_NAME;
+	}
+
+	public void setDESTINATION_MACHINE_NAME(String dESTINATION_MACHINE_NAME) {
+		DESTINATION_MACHINE_NAME = dESTINATION_MACHINE_NAME;
+	}
+
+	public String getDESTINATION_MACHINE_IP() {
+		return DESTINATION_MACHINE_IP;
+	}
+
+	public void setDESTINATION_MACHINE_IP(String dESTINATION_MACHINE_IP) {
+		DESTINATION_MACHINE_IP = dESTINATION_MACHINE_IP;
+	}
+
+	public String getSCHEDULE_TYPE() {
+		return SCHEDULE_TYPE;
+	}
+
+	public void setSCHEDULE_TYPE(String sCHEDULE_TYPE) {
+		SCHEDULE_TYPE = sCHEDULE_TYPE;
+	}
+
+	public Integer getBANDWIDTH() {
+		return BANDWIDTH;
+	}
+
+	public void setBANDWIDTH(Integer bANDWIDTH) {
+		BANDWIDTH = bANDWIDTH;
+	}
+
+	public Integer getRELIABILITY() {
+		return RELIABILITY;
+	}
+
+	public void setRELIABILITY(Integer rELIABILITY) {
+		RELIABILITY = rELIABILITY;
+	}
+
+	public Integer getLATENCY() {
+		return LATENCY;
+	}
+
+	public void setLATENCY(Integer lATENCY) {
+		LATENCY = lATENCY;
+	}
+
+	public Integer getHOP() {
+		return HOP;
+	}
+
+	public void setHOP(Integer hOP) {
+		HOP = hOP;
+	}
+	
+}
